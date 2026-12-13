@@ -131,6 +131,43 @@ export const verifyCheckoutSession = async (req, res) => {
   }
 };
 
+// College project: Demo Pro Upgrade
+export const demoUpgrade = async (req, res) => {
+  try {
+    if (process.env.DEMO_MODE !== 'true') {
+      return res.status(403).json({
+        message: 'Demo upgrade is disabled'
+      });
+    }
+
+    const user = await User.findById(req.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    user.isPremium = true;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Demo Pro activated successfully!',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        isPremium: user.isPremium
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message
+    });
+  }
+};
+
 // Stripe Webhook handler for async event updates (Production standard)
 export const stripeWebhook = async (req, res) => {
   const sig = req.headers['stripe-signature'];

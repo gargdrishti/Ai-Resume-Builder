@@ -14,8 +14,7 @@ const Dashboard = () => {
     deleteResume: contextDeleteResume, 
     uploadResume: contextUploadResume, 
     user,
-    createCheckoutSession,
-    verifyCheckoutSession
+    demoUpgrade
   } = useContext(AppContext)
 
   const [showCreateResume, setShowCreateResume] = useState(false)
@@ -32,36 +31,6 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchResumes()
-  }, [])
-
-  // Stripe checkout redirect verification handler
-  useEffect(() => {
-    const queryParams = new URLSearchParams(window.location.search)
-    const paymentStatus = queryParams.get('payment')
-    const sessionId = queryParams.get('session_id')
-
-    if (paymentStatus === 'success' && sessionId) {
-      const verify = async () => {
-        const loadingToast = toast.loading("Verifying your subscription with Stripe...")
-        try {
-          await verifyCheckoutSession(sessionId)
-          toast.dismiss(loadingToast)
-          toast.success("Upgrade Successful! Welcome to Resumify Pro!", {
-            icon: '🎉',
-            duration: 6000
-          })
-          navigate('/app', { replace: true })
-        } catch (err) {
-          toast.dismiss(loadingToast)
-          toast.error(err.message || "Failed to verify payment session.")
-          navigate('/app', { replace: true })
-        }
-      }
-      verify()
-    } else if (paymentStatus === 'cancel') {
-      toast.error("Stripe payment cancelled.")
-      navigate('/app', { replace: true })
-    }
   }, [])
 
   // Debug log effects to satisfy ESLint no-unused-vars rule
@@ -374,19 +343,19 @@ const Dashboard = () => {
               <button
                 onClick={async () => {
                   try {
-                    const loadingToast = toast.loading("Redirecting to Stripe Checkout...")
-                    const checkoutUrl = await createCheckoutSession()
+                    const loadingToast = toast.loading("Activating Demo Pro...")
+                    const result = await demoUpgrade()
                     toast.dismiss(loadingToast)
-                    if (checkoutUrl) window.location.href = checkoutUrl
+                    toast.success(result.message)
                   } catch (err) {
                     toast.dismiss()
-                    toast.error("Failed to start checkout. Please try again.")
+                    toast.error(err.message || "Demo upgrade failed")
                   }
                 }}
                 className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/10 transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="size-3.5 text-white animate-pulse" />
-                Upgrade
+                Demo Pro
               </button>
             )}
           </div>

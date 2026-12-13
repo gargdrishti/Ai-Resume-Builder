@@ -31,8 +31,6 @@ export const registerUser = async (req, res) => {
       password: hashedPassword
     });
 
-    // Send welcome email (asynchronous/non-blocking)
-   // sendWelcomeEmail(newUser.email, newUser.name);
    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
   sendWelcomeEmail(newUser.email, newUser.name);
 }

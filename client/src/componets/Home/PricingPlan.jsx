@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { AppContext } from '../../context/appContext'
 
 const PricingPlan = () => {
-  const { user, createCheckoutSession } = useContext(AppContext)
+  const { user, demoUpgrade } = useContext(AppContext)
   const navigate = useNavigate()
 
   const [billingCycle, setBillingCycle] = React.useState('yearly')
@@ -58,39 +58,39 @@ const PricingPlan = () => {
   ]
 
   const handlePlanClick = async (plan) => {
-    if (!user) {
-      toast.error("Please login to choose a plan.")
-      navigate('/login')
-      return
-    }
-
-    if (plan.isFree) {
-      // Basic plan just goes to dashboard
-      navigate('/app')
-      return
-    }
-
-    // Pro plan subscription trigger
-    if (user.isPremium) {
-      toast.success("You are already on the Pro Plan.")
-      navigate('/app')
-      return
-    }
-
-    try {
-      const loadingToast = toast.loading("Redirecting to Stripe Checkout...")
-      const checkoutUrl = await createCheckoutSession()
-      toast.dismiss(loadingToast)
-      if (checkoutUrl) {
-        window.location.href = checkoutUrl
-      } else {
-        throw new Error("Invalid checkout URL received")
-      }
-    } catch (err) {
-      toast.dismiss()
-      toast.error(err.message || "Failed to initiate Stripe payment. Please try again.")
-    }
+  if (!user) {
+    toast.error("Please login to choose a plan.")
+    navigate('/login')
+    return
   }
+
+  if (plan.isFree) {
+    navigate('/app')
+    return
+  }
+
+  if (user.isPremium) {
+    toast.success("You are already on the Pro Plan.")
+    navigate('/app')
+    return
+  }
+
+  try {
+    const loadingToast = toast.loading(
+      "Activating Demo Pro..."
+    )
+
+    const result = await demoUpgrade()
+
+    toast.dismiss(loadingToast)
+    toast.success(result.message)
+
+    navigate('/app')
+  } catch (err) {
+    toast.dismiss()
+    toast.error(err.message || "Demo upgrade failed")
+  }
+}
 
   return (
     <>

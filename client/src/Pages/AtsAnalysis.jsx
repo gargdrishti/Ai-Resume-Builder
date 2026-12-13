@@ -7,7 +7,7 @@ import { AppContext } from '../context/appContext'
 const AtsAnalysis = () => {
   const { resumeId } = useParams()
   const navigate = useNavigate()
-  const { getResumeById, analyzeResumeATS, user, createCheckoutSession } = useContext(AppContext)
+  const { getResumeById, analyzeResumeATS, user, demoUpgrade } = useContext(AppContext)
 
   const [resume, setResume] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -157,19 +157,19 @@ const AtsAnalysis = () => {
           <button
             onClick={async () => {
               try {
-                const loadingToast = toast.loading("Redirecting to Stripe Checkout...")
-                const checkoutUrl = await createCheckoutSession()
+                const loadingToast = toast.loading("Activating Demo Pro...")
+                const result = await demoUpgrade()
                 toast.dismiss(loadingToast)
-                if (checkoutUrl) window.location.href = checkoutUrl
+                toast.success(result.message)
               } catch (err) {
                 toast.dismiss()
-                toast.error("Failed to start checkout. Please try again.")
+                toast.error(err.message || "Demo upgrade failed")
               }
             }}
             className="w-full py-3.5 mt-8 bg-linear-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-green-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
           >
             <Sparkles className="size-4 text-white animate-pulse" />
-            Upgrade to Pro for $10/mo
+            Activate Demo Pro
           </button>
 
           <button

@@ -339,53 +339,23 @@ export const AppContextProvider = ({ children }) => {
     }
   };
 
-  // Payments: Create Stripe Checkout Session
-  const createCheckoutSession = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${backendUrl}/api/payments/create-checkout-session`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed to create checkout session');
-      return data.url; // Returns Stripe checkout URL
-    } catch (err) {
-      console.error(err);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Payments: Verify Stripe Checkout Session (Local dev fallback)
-  const verifyCheckoutSession = async (sessionId) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${backendUrl}/api/payments/verify-session`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ sessionId })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Verification failed');
-      
-      // Update user subscription state on the frontend
-      if (data.success && data.user) {
-        setUser(data.user);
+  const demoUpgrade = async () => {
+    const res = await fetch(`${backendUrl}/api/payments/demo-upgrade`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
       }
-      return data;
-    } catch (err) {
-      console.error(err);
-      throw err;
-    } finally {
-      setLoading(false);
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || 'Demo upgrade failed');
     }
+
+    setUser(data.user);
+
+    return data;
   };
 
   // Resume: Send resume ready/preview email
@@ -430,8 +400,7 @@ export const AppContextProvider = ({ children }) => {
       enhanceJobDescription,
       uploadResume,
       analyzeResumeATS,
-      createCheckoutSession,
-      verifyCheckoutSession,
+      demoUpgrade,
       sendResumePreviewEmail
     }}>
       {children}
